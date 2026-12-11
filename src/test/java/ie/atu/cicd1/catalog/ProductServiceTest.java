@@ -1,9 +1,11 @@
 package ie.atu.cicd1.catalog;
 
+import ie.atu.cicd1.catalog.Model.Category;
 import ie.atu.cicd1.catalog.Model.Product;
 import ie.atu.cicd1.catalog.Repository.CategoryRepository;
 import ie.atu.cicd1.catalog.Repository.ProductRepository;
 import ie.atu.cicd1.catalog.Service.ProductService;
+import ie.atu.cicd1.catalog.dto.CreateProductRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -12,8 +14,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -54,5 +59,24 @@ public class ProductServiceTest {
 
         assertEquals(0,result.size());
         verify(productRepository).findByMinimumPrice(price);
+    }
+
+    @Test
+    void createsProductWithExistingCategory(){
+        Category category = new  Category(2L, "Accessories");
+        CreateProductRequest request = new CreateProductRequest("Keyboard", new BigDecimal("79.99"),2L);
+
+        when(categoryRepository.findById(2L))
+                .thenReturn(Optional.of(category));
+        when(productRepository.save(any(Product.class)))
+                .thenAnswer(invocation -> invocation.getArgument((0)));
+
+        Product result = productService.create(request);
+
+        assertEquals("Keyboard", result.getName());
+        assertEquals(new BigDecimal("79.99"), result.getPrice());
+        assertSame(category, result.getCategory());
+        verify(categoryRepository).findById(2L);
+        verify(productRepository).save(result);
     }
 }
