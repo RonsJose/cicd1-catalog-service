@@ -1,6 +1,7 @@
 package ie.atu.cicd1.catalog;
 
 import ie.atu.cicd1.catalog.Controller.ProductController;
+import ie.atu.cicd1.catalog.Model.Category;
 import ie.atu.cicd1.catalog.Model.Product;
 import ie.atu.cicd1.catalog.Service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -29,6 +30,7 @@ class ProductControllerTest {
         Product laptop = new Product();
         laptop.setName("Laptop");
         laptop.setPrice(new BigDecimal("799.99"));
+
         when(productService.getByMinimumPrice(price))
                 .thenReturn(List.of(laptop));
         mockMvc.perform(get("/products/min-price").param("price", "100"))
@@ -43,5 +45,20 @@ class ProductControllerTest {
         mockMvc.perform(get("/products/min-price"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(productService);
+    }
+
+    @Test
+    void returnsProductsByCategory() throws Exception {
+        Product laptop = new Product();
+        laptop.setName("Laptop");
+        laptop.setCategory(new Category(1L,"Computers"));
+
+        when(productService.getByCategoryName("Computers"))
+                .thenReturn(List.of(laptop));
+        mockMvc.perform(get("/products/by-category").param("name","Computers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Laptop"))
+                .andExpect(jsonPath("$[0].category.name").value("Computers"));
+        verify(productService).getByCategoryName("Computers");
     }
 }
