@@ -87,4 +87,12 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$.category.name").value("Accessories"));
         verify(productService).create(request);
     }
+
+    @Test
+    void nonNumberPriceReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/products/min-price").param("price", "abc"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(productService);
+    }
 }

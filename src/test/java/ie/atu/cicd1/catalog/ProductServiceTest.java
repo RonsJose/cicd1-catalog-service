@@ -93,4 +93,15 @@ public class ProductServiceTest {
         verify(categoryRepository).findById(999999L);
         verify(productRepository, never()).save(any(Product.class));
     }
+
+    @Test
+    void rejectMissingCategoryId(){
+        CreateProductRequest request = new CreateProductRequest("Keyboard", new BigDecimal("79.99"),null);
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> productService.create(request));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(categoryRepository, never()).findById(any());
+        verify(productRepository, never()).save(any(Product.class));
+    }
 }
