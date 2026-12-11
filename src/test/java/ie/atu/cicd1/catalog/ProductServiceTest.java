@@ -41,4 +41,18 @@ public class ProductServiceTest {
         assertEquals("laptop",result.get(0).getName());
         verify(productRepository).findByMinimumPrice(price);
     }
+
+    @Test
+    void returnsEmptyListWhenNoProductsQualify(){
+        BigDecimal price = new BigDecimal("5000");
+        Product laptop = new Product();
+        laptop.setName("laptop");
+        laptop.setPrice(new BigDecimal("799.99"));
+        when(productRepository.findByMinimumPrice(price)).thenReturn(List.of());
+
+        List<Product> result = productService.getByMinimumPrice(price);
+
+        assertEquals(0,result.size());
+        verify(productRepository).findByMinimumPrice(price);
+    }
 }
