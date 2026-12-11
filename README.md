@@ -29,3 +29,9 @@ The tests can be run via different methods, all the tests can be run easily by g
 3. Only checking the HTTP 200 assertion alone is insufficient for the minimum-price endpoint because that only proves that the request was handled without an exception being thrown. The data that was returned could be wrong, empty, or ingore the price query. So asserting the json payload and verifing that the service was called with the price parameter makes sure that everything is working.
 4. It verifies that save() is never called to make sure that incorrect data, ones with a non existant category id is not saved to the database. This proves that the response status exception was thrown and the validation was handled.
 5. No, they wouldnt detect an incorrect JPQL query because the repository is a mock, where the return values are hardcoded. So it never runs the custom JPQL queries, if you wanted to test the queries you would need to run a JPA repository integration test.
+
+### Optional Challenge
+
+Missing category id should fail because the product requires a valid category id so passing null breaks the input validation and is rejcted immediately. Neither the category repository or the product repository should be called since there is no point in searching for a null id.
+
+abc for price should fail because the request param is excepting a numerical value and when it is given abc and tries to convert it to the bigDecimal an exception is thrown which is automatically translated into a bad request. ProductService shouldnt be called at all.
